@@ -9,7 +9,9 @@ server refuses to add, edit or delete any of its expenses, every page of the gro
 ## Try it
 
 1. Create a Codespace on `main` (**Code → Codespaces → Create codespace on main**) and wait for
-   setup to finish (5-10 minutes; `npm run seed:demo` runs automatically at the end).
+   setup to finish (5-10 minutes; `npm run seed:demo` runs automatically at the end). If VS Code
+   asks "Do you trust the authors of the files in this folder?", click **Trust Folder & Continue**:
+   the dev server (`npm run dev`) only starts after that.
 2. Open port **3000** from the Ports tab and go to **`/groups/final-demo`** ("Cabin weekend",
    Alice, Bob and Charlie). The group is seeded **closed**: the banner is at the top of every
    tab, the **+** button is gone from Expenses, and opening an expense shows a disabled Save.
@@ -23,6 +25,10 @@ server refuses to add, edit or delete any of its expenses, every page of the gro
    button is back, and an expense can be added as usual.
 5. In **Settings**, click **Close group** and confirm. The banner returns and the **Activity**
    tab shows "Group closed by …" and "Group reopened by …" entries.
+
+If the forwarded URL shows **HTTP ERROR 502** although the terminal says `Ready`, the port was
+forwarded before the app was up: in the Ports tab right-click port 3000, **Stop Forwarding Port**,
+then **Forward a Port** → `3000` and open the new link (the starter's troubleshooting table).
 
 Run the checks: `npm test` (Jest, 536 tests), `npm run check-types`, `npm run lint`.
 
