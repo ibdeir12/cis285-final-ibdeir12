@@ -160,6 +160,12 @@
     "Delete": {
       "title": "Delete group",
       "description": "Deleting a group will result in a 30 days deactivation period, after which all data will be permanently deleted and unrecoverable."
+    },
+    "Close": {
+      "title": "Close group",
+      "description": "Closing freezes the group: nobody can add, edit or delete expenses until it is reopened. Balances and history are kept.",
+      "reopenTitle": "This group is closed",
+      "reopenDescription": "Expenses cannot be added, edited or deleted while the group is closed. Reopen it to make changes."
     }
   },
   "DeleteGroupButton": {
@@ -308,7 +314,8 @@
     "save": "Save",
     "saving": "Saving…",
     "cancel": "Cancel",
-    "reimbursement": "Reimbursement"
+    "reimbursement": "Reimbursement",
+    "groupClosed": "This group is closed, so this expense cannot be saved or deleted. Reopen the group from Settings first."
   },
   "ExpenseDocumentsInput": {
     "TooBigToast": {
@@ -463,7 +470,9 @@
       "older": "Older"
     },
     "groupDeletionScheduled": "Group scheduled for deletion by <strong>{participant}</strong>.",
-    "groupRestored": "Group restored by <strong>{participant}</strong>."
+    "groupRestored": "Group restored by <strong>{participant}</strong>.",
+    "groupClosed": "Group closed by <strong>{participant}</strong>.",
+    "groupReopened": "Group reopened by <strong>{participant}</strong>."
   },
   "Information": {
     "title": "Information",
@@ -593,5 +602,24 @@
     "updateTitle": "Update available",
     "updateDescription": "A new version of Spliit is available.",
     "reload": "Reload"
+  },
+  "CloseGroupButton": {
+    "close": "Close group",
+    "reopen": "Reopen group",
+    "confirm": "Close this group? Nobody will be able to add, edit or delete expenses until it is reopened.",
+    "ErrorToast": {
+      "close": "Could not close the group",
+      "reopen": "Could not reopen the group",
+      "description": "It may have been changed in the meantime. Reload the page and try again."
+    }
+  },
+  "ClosedGroupNotice": {
+    "title": "This group is closed",
+    "description": "Closed on {date}. Expenses cannot be added, edited or deleted. Reopen the group to make changes.",
+    "reopen": "Reopen group",
+    "ErrorToast": {
+      "title": "Could not reopen the group",
+      "description": "It may already have been reopened. Reload the page to see its current state."
+    }
   }
 }

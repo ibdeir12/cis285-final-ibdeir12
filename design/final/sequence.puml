@@ -1,0 +1,53 @@
+@startuml sequence
+' Feature F1, "Close a group": closing the group from Settings, then an attempt
+' to add an expense to the closed group being rejected by the server.
+skinparam sequenceMessageAlign center
+actor Participant as user
+participant "CloseGroupButton\n(src/components/close-group-button.tsx,\nSettings page)" as Button
+participant "tRPC client\nsrc/trpc/client.tsx" as Client
+participant "groups.close procedure\nsrc/trpc/routers/groups/close.procedure.ts" as CloseProc
+participant "closeGroup()\nsrc/lib/api.ts" as Api
+participant "Prisma\nsrc/lib/prisma.ts" as Prisma
+database PostgreSQL as DB
+
+== Close the group ==
+user -> Button : click "Close group"
+Button -> Client : groups.close.mutate({ groupId, participantId })
+Client -> CloseProc : POST /api/trpc/groups.close
+CloseProc -> CloseProc : zod: groupId min(1)
+CloseProc -> Api : closeGroup(groupId, participantId)
+Api -> Prisma : group.updateMany({ where: { id, closedAt: null }, data: { closedAt: now } })
+Prisma -> DB : UPDATE "Group" SET "closedAt" = now WHERE id = ? AND "closedAt" IS NULL
+DB --> Prisma : count = 1
+alt count = 0 (already closed, or no such group)
+  Api --> CloseProc : throw Error
+  CloseProc --> Client : TRPC error
+  Client --> Button : toast "Could not close the group"
+else count = 1
+  Api -> Prisma : activity.create({ activityType: CLOSE_GROUP, participantId })
+  Prisma -> DB : INSERT INTO "Activity" ...
+  Api --> CloseProc : ok
+  CloseProc --> Client : {}
+  Client -> Client : utils.groups.invalidate()
+  Client --> Button : group re-fetched with closedAt set
+  Button --> user : button now reads "Reopen group";\nClosedGroupNotice banner shown on every group page
+end
+
+== Try to add an expense while closed ==
+participant "ExpenseForm\nsrc/app/groups/[groupId]/expenses/expense-form.tsx" as Form
+participant "groups.expenses.create\nsrc/trpc/routers/groups/expenses/create.procedure.ts" as CreateProc
+participant "createExpense()\nsrc/lib/api.ts" as CreateApi
+user -> Form : fill the form, click "Create"
+Form -> Client : groups.expenses.create.mutate({ groupId, expenseFormValues, ... })
+Client -> CreateProc : POST /api/trpc/groups.expenses.create
+CreateProc -> CreateProc : zod: expenseFormSchema
+CreateProc -> CreateApi : createExpense(values, groupId, participantId, expenseId)
+CreateApi -> Prisma : group.findUnique({ where: { id: groupId }, include: { participants } })
+Prisma -> DB : SELECT ... FROM "Group" ...
+DB --> Prisma : group (closedAt != null)
+CreateApi -> CreateApi : assertGroupOpen(group)\n(src/lib/group-closing.ts)
+CreateApi --> CreateProc : throw TRPCError PRECONDITION_FAILED\n"This group is closed..."
+CreateProc --> Client : error response (HTTP 412)
+Client --> Form : mutation rejected
+Form --> user : error toast; nothing was saved
+@enduml
