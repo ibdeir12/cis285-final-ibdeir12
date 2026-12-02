@@ -48,5 +48,25 @@ so a rejected request leaves no activity row.
 for the two new mutations, `DeleteGroupNotice` and `DeleteGroupButton` for the UI, and the
 `jest.mock('./prisma')` style of `src/lib/api.test.ts` for the tests."
 
-**Produced.** See the "Major files" list and the "Test results" table in
-`docs/final/feature-plan.md`. Problems found and fixed while running it are listed there too.
+**Produced.** The migration `20261202002726_add_group_closed_at`, `src/lib/group-closing.ts`,
+`closeGroup()`/`reopenGroup()` and the three guards in `src/lib/api.ts`, the `groups.close`
+and `groups.reopen` procedures, `ClosedGroupNotice`, `CloseGroupButton`, the Settings card,
+the hidden create button and disabled expense form while closed, the two Activity sentences,
+the English strings, `src/scripts/seedDemo.ts` with the `seed:demo` script, and 13 Jest tests
+in `src/lib/group-closing.test.ts` and `src/lib/api.group-closing.test.ts`.
+
+**What went wrong and was fixed.** The first type check failed because the generated Prisma
+client was stale after the schema change (`npx prisma generate` fixed it); Prettier flagged
+three new files; and the first version of the expense form let a user fill in an expense
+before the server rejected it, so a notice and a disabled Save button were added. The full
+"Test results" table is in `docs/final/feature-plan.md`.
+
+## Step 4: verification
+
+**Prompt.** "Verify every FR in the plan against the running app and the test suite, record
+how each was checked in a Test results table in `docs/final/feature-plan.md`, and do not mark
+anything as passed that was not actually run."
+
+**Produced.** Section 5 of the feature plan: 46 suites / 536 tests passing, type check and
+lint clean, the direct `curl` call that got HTTP 412 from the server for the closed group,
+and the manual close, reopen, add expense, close-again round trip on `/groups/final-demo`.

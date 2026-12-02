@@ -1,3 +1,53 @@
+# CIS 285 Final Project
+
+**Ibrahim Bdeir** · Feature **F1: Close a group**
+
+A finished group (a trip is over, roommates moved out) can be **closed**. While it is closed the
+server refuses to add, edit or delete any of its expenses, every page of the group shows a
+"This group is closed" banner, and the group can be **reopened** at any time. Nothing is deleted.
+
+## Try it
+
+1. Create a Codespace on `main` (**Code → Codespaces → Create codespace on main**) and wait for
+   setup to finish (5-10 minutes; `npm run seed:demo` runs automatically at the end).
+2. Open port **3000** from the Ports tab and go to **`/groups/final-demo`** ("Cabin weekend",
+   Alice, Bob and Charlie). The group is seeded **closed**: the banner is at the top of every
+   tab, the **+** button is gone from Expenses, and opening an expense shows a disabled Save.
+3. Try the server check: open the browser developer tools console on that page and run
+   ```js
+   fetch('/api/trpc/groups.expenses.create', { method: 'POST', headers: { 'content-type': 'application/json' },
+     body: JSON.stringify({ json: { groupId: 'final-demo', expenseFormValues: { expenseDate: '2026-12-01', title: 'Sneaky expense', category: 0, amount: 1000, paidBy: 'x', paidFor: [{ participant: 'x', shares: 1 }], splitMode: 'EVENLY', saveDefaultSplittingOptions: false, isReimbursement: false, documents: [], notes: '', recurrenceRule: 'NONE' } } }) }).then(r => r.status).then(console.log)
+   ```
+   It prints **412** (`PRECONDITION_FAILED`, "This group is closed…"); nothing is saved.
+4. Click **Reopen group** in the banner (or in **Settings**). The banner disappears, the **+**
+   button is back, and an expense can be added as usual.
+5. In **Settings**, click **Close group** and confirm. The banner returns and the **Activity**
+   tab shows "Group closed by …" and "Group reopened by …" entries.
+
+Run the checks: `npm test` (Jest, 536 tests), `npm run check-types`, `npm run lint`.
+
+## Where things are
+
+| What | Where |
+|------|-------|
+| Feature plan with requirements, design and test results | [`docs/final/feature-plan.md`](docs/final/feature-plan.md) |
+| Diagrams of the existing system and of the feature | [`design/final/architecture.puml`](design/final/architecture.puml), [`design/final/data-model.puml`](design/final/data-model.puml), [`design/final/sequence.puml`](design/final/sequence.puml) |
+| AI log | [`AI_LOG.md`](AI_LOG.md) |
+| Pull request | [feature/ibdeir12-final → main](https://github.com/ibdeir12/cis285-final-ibdeir12/pull/1) |
+| Migration | `prisma/migrations/20261202002726_add_group_closed_at/` |
+| Feature code | `src/lib/group-closing.ts`, `closeGroup`/`reopenGroup` in `src/lib/api.ts`, `src/trpc/routers/groups/{close,reopen}.procedure.ts`, `src/app/groups/[groupId]/closed-group-notice.tsx`, `src/components/close-group-button.tsx` |
+| Tests | `src/lib/group-closing.test.ts`, `src/lib/api.group-closing.test.ts` |
+| Demo data | `src/scripts/seedDemo.ts` (`npm run seed:demo`, idempotent) |
+
+## Credit
+
+This project is built on [Spliit](https://github.com/spliit-app/spliit), an open-source
+expense-sharing app by Sebastien Castiel and contributors, used under the MIT License (see
+[`LICENSE`](LICENSE)), from the CIS 285 starter template by the course instructor. Everything
+below this section is the starter's original README.
+
+---
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.

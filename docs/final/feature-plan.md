@@ -202,3 +202,29 @@ closed group that `assertGroupOpen()` rejects.
 `final-demo` ("Cabin weekend") with participants Alice, Bob and Charlie and four expenses, and
 closes the group, so `/groups/final-demo` shows the banner immediately. Running it again changes
 nothing.
+
+## 5. Test results
+
+Run on 2026-12-01 on the feature branch, Node 24, PostgreSQL 17 in Docker, before the pull
+request. Automated checks: `npm test` **46 suites, 536 tests, all passing** (510 existing +
+26 new: 13 tests in each of two timezone projects), `npm run check-types` clean,
+`npm run lint` only the warnings that were already there, `npm run check-formatting` clean.
+
+| Requirement | Test | Result |
+|-------------|------|--------|
+| FR-01 Close a group | `api.group-closing.test.ts`: `closeGroup` runs one conditional `updateMany` (`where: { id, closedAt: null }`) and logs `CLOSE_GROUP`. Manual: Settings page, "Close group", confirm in the popover; card switched to "This group is closed", Activity shows "Group closed by Alice" | Pass |
+| FR-02 Reopen a group | `api.group-closing.test.ts`: `reopenGroup` clears `closedAt` only when set and logs `REOPEN_GROUP`. Manual: "Reopen group" in the banner on the Activity page; banner gone, "+" back on Expenses, Activity shows "Group reopened by Alice" | Pass |
+| FR-03 Server rejects expense changes while closed | `api.group-closing.test.ts`: `createExpense`, `updateExpense`, `deleteExpense` on a closed group reject with `PRECONDITION_FAILED` and never call `activity.create` or `expense.create/update/delete`; `group-closing.test.ts`: `assertGroupOpen` throws the tRPC error with the expected message. Manual: `curl -X POST /api/trpc/groups.expenses.create` for the closed `final-demo` group returned HTTP 412 `PRECONDITION_FAILED` "This group is closed. Reopen it to add, edit or delete expenses." and the expense count stayed at 4 | Pass |
+| FR-04 Closed banner and disabled controls | Manual: banner on Expenses, Activity, Settings and the expense edit page of `final-demo`; the "+" button and "Create the first one" link are hidden; the edit form shows the notice, Save is disabled and Delete is not rendered | Pass |
+| FR-05 Idempotent and safe | `api.group-closing.test.ts`: closing twice fails with "already closed" and logs nothing; reopening an open group fails with "not closed"; unknown group id reported. `group-closing.test.ts`: `isGroupClosed` for open, closed, null and undefined. Manual: after close, reopen, add an expense, close again, every expense and balance was unchanged | Pass |
+| NFR-01 Existing behavior unchanged | All 510 pre-existing Jest tests still pass; `createExpense` on an open group still creates the expense and logs `CREATE_EXPENSE` (new test); manual: added "Board games" $30 to the reopened group, balances updated as before | Pass |
+| Demo data | `npm run seed:demo` twice: first run created `final-demo` (3 participants, 4 expenses, closed), second run printed "already exists; nothing to do" | Pass |
+
+Problems found while implementing and how they were fixed:
+
+- After editing `prisma/schema.prisma` the type check reported `closedAt` and the new activity
+  types as unknown: the generated client under `src/generated/prisma/` was stale. Fixed by
+  running `npx prisma generate` (the migration itself had applied fine).
+- Prettier flagged three new files; fixed with `npm run prettier`.
+- The expense form previously let a user fill everything in before the server rejected the
+  save; a notice and a disabled Save button were added so the rejection is visible up front.
