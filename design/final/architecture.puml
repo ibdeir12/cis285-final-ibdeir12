@@ -1,0 +1,64 @@
+@startuml architecture
+' Spliit as it exists in the starter repository (before the final project feature).
+' Component diagram: browser, Next.js pages and components, tRPC API, shared logic,
+' Prisma, PostgreSQL. Arrows show which layer calls which.
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+node "Browser" {
+  component "React UI\n(client components)" as UI
+  component "tRPC React client\nsrc/trpc/client.tsx\n(@trpc/react-query + superjson)" as TRPCClient
+  component "react-hook-form + zod\nsrc/lib/schemas.ts (client-side validation)" as ClientValidation
+}
+
+node "Next.js server (App Router)" {
+  package "Pages and layouts  src/app/" {
+    component "Group pages\nsrc/app/groups/[groupId]/**\n(layout.tsx, page.tsx, expenses/, balances/,\nstats/, activity/, information/, edit/)" as Pages
+    component "Server-side helpers\nsrc/app/cached-functions.ts" as Cached
+  }
+  package "Components  src/components/" {
+    component "Forms and widgets\n(group-form.tsx, expense-form.tsx,\nmoney.tsx, delete-group-button.tsx, ui/*)" as Components
+  }
+  package "tRPC API  src/trpc/" {
+    component "Route handler\nsrc/app/api/trpc/[trpc]/route.ts\n(fetchRequestHandler)" as RouteHandler
+    component "Router setup\nsrc/trpc/init.ts  (initTRPC, superjson)\nsrc/trpc/routers/_app.ts  (appRouter)" as Init
+    component "groups router\nsrc/trpc/routers/groups/*\n(create, get, getDetails, list, update,\ndelete, restore)" as GroupsRouter
+    component "groups.expenses router\nsrc/trpc/routers/groups/expenses/*\n(list, get, create, update, delete)" as ExpensesRouter
+    component "groups.balances / stats / activities\nsrc/trpc/routers/groups/{balances,stats,activities}/*" as OtherRouters
+    component "categories router\nsrc/trpc/routers/categories/*" as CategoriesRouter
+  }
+  package "Shared logic  src/lib/" {
+    component "Data access\nsrc/lib/api.ts\n(createGroup, updateGroup, getGroup,\ncreateExpense, updateExpense, deleteExpense,\ngetGroupExpenses, logActivity, ...)" as Api
+    component "Validation schemas\nsrc/lib/schemas.ts\n(groupFormSchema, expenseFormSchema)" as Schemas
+    component "Domain calculations\nsrc/lib/balances.ts, totals.ts,\nshares.ts, recurrence.ts,\ncurrency-conversion.ts" as Domain
+    component "Prisma client\nsrc/lib/prisma.ts\n(PrismaClient + @prisma/adapter-pg)" as PrismaClient
+  }
+  component "Generated Prisma client\nsrc/generated/prisma/\n(from prisma/schema.prisma)" as Generated
+}
+
+database "PostgreSQL 17\n(localhost:5432 in the dev container)" as DB
+
+UI --> TRPCClient : useQuery / useMutation
+UI --> ClientValidation : zodResolver
+Pages --> Components : render
+Pages ..> UI : served to
+Pages --> Cached : server components\n(generateMetadata)
+Cached --> Api
+TRPCClient --> RouteHandler : HTTP POST/GET\n/api/trpc/<procedure>
+RouteHandler --> Init : appRouter
+Init --> GroupsRouter
+Init --> CategoriesRouter
+GroupsRouter --> ExpensesRouter
+GroupsRouter --> OtherRouters
+GroupsRouter --> Api
+ExpensesRouter --> Api
+OtherRouters --> Api
+OtherRouters --> Domain
+CategoriesRouter --> Api
+GroupsRouter ..> Schemas : .input(groupFormSchema)
+ExpensesRouter ..> Schemas : .input(expenseFormSchema)
+ClientValidation ..> Schemas : same schemas,\nshared file
+Api --> PrismaClient : prisma.group / prisma.expense / ...
+PrismaClient --> Generated
+PrismaClient --> DB : SQL over pg
+@enduml
