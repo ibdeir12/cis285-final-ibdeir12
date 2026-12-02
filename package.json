@@ -17,6 +17,7 @@
     "postinstall": "prisma migrate deploy && prisma generate",
     "build-image": "./scripts/build-image.sh",
     "start-container": "docker compose --env-file container.env up",
+    "seed:demo": "tsx src/scripts/seedDemo.ts",
     "test": "jest",
     "e2e": "./scripts/e2e.sh",
     "e2e:up": "./scripts/e2e.sh up",

@@ -193,6 +193,9 @@ export function ExpenseForm({
   const t = useTranslations('ExpenseForm')
   const locale = useLocale() as Locale
   const isCreate = expense === undefined
+  // The server refuses expense changes for a closed group; the form says so
+  // up front instead of letting the user fill it in for nothing.
+  const isGroupClosed = group.closedAt != null
   const searchParams = useSearchParams()
 
   /** Whether the form was opened from a suggested reimbursement ("Mark as paid"). */
@@ -1488,15 +1491,25 @@ export function ExpenseForm({
           </Card>
         )}
 
+        {isGroupClosed && (
+          <p
+            role="status"
+            className="mt-4 rounded-md border border-amber-600 px-3 py-2 text-sm"
+          >
+            {t('groupClosed')}
+          </p>
+        )}
+
         <div className="flex flex-col sm:flex-row mt-4 gap-2">
           <SubmitButton
             className="w-full sm:w-auto"
             loadingContent={t(isCreate ? 'creating' : 'saving')}
+            disabled={isGroupClosed}
           >
             <Save className="w-4 h-4 mr-2" />
             {t(isCreate ? 'create' : 'save')}
           </SubmitButton>
-          {!isCreate && onDelete && (
+          {!isCreate && onDelete && !isGroupClosed && (
             <DeletePopup
               onDelete={async () => {
                 sendEvent(
