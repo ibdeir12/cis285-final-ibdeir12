@@ -136,8 +136,8 @@ folder under `prisma/migrations/`, and tests next to the changed code.
 ### API
 
 - `src/lib/group-closing.ts`: `isGroupClosed(group)` and `assertGroupOpen(group)`, which throws
-  `TRPCError({ code: 'PRECONDITION_FAILED', message: 'This group is closed. Reopen it to change
-  its expenses.' })`. Pure, unit-tested.
+  `TRPCError({ code: 'PRECONDITION_FAILED', message: 'This group is closed. Reopen it to add,
+  edit or delete expenses.' })`. Pure, unit-tested.
 - `src/lib/api.ts`:
   - `closeGroup(groupId, participantId?)`: one conditional `prisma.group.updateMany({ where: {
     id, closedAt: null }, data: { closedAt: now } })`; if `count === 0` it throws ("Invalid group
