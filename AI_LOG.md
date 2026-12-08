@@ -67,6 +67,7 @@ before the server rejected it, so a notice and a disabled Save button were added
 how each was checked in a Test results table in `docs/final/feature-plan.md`, and do not mark
 anything as passed that was not actually run."
 
-**Produced.** Section 5 of the feature plan: 46 suites / 536 tests passing, type check and
-lint clean, the direct `curl` call that got HTTP 412 from the server for the closed group,
-and the manual close, reopen, add expense, close-again round trip on `/groups/final-demo`.
+**Produced.** Section 5 of the feature plan: 46 suites / 536 tests passing, type check
+clean, lint with only the warnings that were already there, the direct `curl` call that got
+HTTP 412 from the server for the closed group, and the manual close, reopen, add expense,
+close-again round trip on `/groups/final-demo`.

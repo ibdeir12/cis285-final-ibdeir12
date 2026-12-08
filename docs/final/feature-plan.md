@@ -84,6 +84,7 @@ soft-delete grace period; the new `closedAt` column follows the same nullable-ti
 | `src/app/groups/[groupId]/layout.client.tsx` | Client layout for every group page: header, deletion notice, children | Render the new `ClosedGroupNotice` banner |
 | `src/components/group-form.tsx` | Create/edit group form (Settings page), including the delete-group card | Add a "Close group" / "Reopen group" card above the delete card |
 | `src/app/groups/[groupId]/expenses/page.client.tsx` | Expense list page with the "+" create button | Hide the create button while the group is closed |
+| `src/app/groups/[groupId]/expenses/expense-list.tsx` | Expense list, including the empty state with its "Create the first one" link | Hide that link while the group is closed |
 | `src/app/groups/[groupId]/expenses/expense-form.tsx` | Expense create/edit form | Show a closed notice and disable Save and Delete while the group is closed |
 | `src/app/groups/[groupId]/activity/activity-item.tsx` | Turns an `Activity` row into a sentence | Render the two new activity types |
 | `messages/en-US.json` | UI strings (other locales fall back to it) | Add the new strings |
